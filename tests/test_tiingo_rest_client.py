@@ -79,7 +79,9 @@ class TiingoRESTClientTests(unittest.TestCase):
             f"Token {self.token}",
         )
 
-    def test_token_validation_sends_json_content_type_only_for_auth_check(self):
+    def test_token_validation_sends_json_content_type_only_for_auth_check(
+        self,
+    ):
         auth = FakeResponse(
             payload={"message": "You successfully sent a request"}
         )
@@ -166,14 +168,10 @@ class TiingoRESTClientTests(unittest.TestCase):
         with self.assertWarnsRegex(RuntimeWarning, '"tlt".*503'):
             frame = client.get_stock_historical(["tlt", "spy"], "daily")
 
-        self.assertEqual(
-            frame["close"].tolist(), [10.0]
-        )
+        self.assertEqual(frame["close"].tolist(), [10.0])
 
     def test_strict_mode_accepts_valid_empty_historical_response(self):
-        client, _ = self.make_client(
-            [FakeResponse(payload=[])], strict=True
-        )
+        client, _ = self.make_client([FakeResponse(payload=[])], strict=True)
 
         frame = client.get_stock_historical("spy", "daily", columns=["close"])
 
@@ -297,9 +295,7 @@ class TiingoRESTClientTests(unittest.TestCase):
         self.assertEqual(frame.columns.tolist(), ["spy"])
 
     def test_malformed_historical_response_is_ignored_safely(self):
-        client, _ = self.make_client(
-            [FakeResponse(payload=[{"close": 10.0}])]
-        )
+        client, _ = self.make_client([FakeResponse(payload=[{"close": 10.0}])])
 
         with self.assertWarnsRegex(RuntimeWarning, "date column"):
             frame = client.get_stock_historical(
@@ -344,9 +340,11 @@ class TiingoRESTClientTests(unittest.TestCase):
         client, session = self.make_client()
 
         for start in ("20240101", "2024-W01-1", "2024-02-30"):
-            with self.subTest(start=start):
-                with self.assertRaisesRegex(TiingoError, "YYYY-MM-DD"):
-                    client.get_stock_historical("spy", "daily", start=start)
+            with (
+                self.subTest(start=start),
+                self.assertRaisesRegex(TiingoError, "YYYY-MM-DD"),
+            ):
+                client.get_stock_historical("spy", "daily", start=start)
 
         self.assertEqual(session.calls, [])
 
@@ -354,9 +352,11 @@ class TiingoRESTClientTests(unittest.TestCase):
         client, session = self.make_client()
 
         for frequency in (None, "0min"):
-            with self.subTest(frequency=frequency):
-                with self.assertRaises(TiingoError):
-                    client.get_stock_historical("spy", frequency)
+            with (
+                self.subTest(frequency=frequency),
+                self.assertRaises(TiingoError),
+            ):
+                client.get_stock_historical("spy", frequency)
 
         self.assertEqual(session.calls, [])
 
@@ -378,9 +378,7 @@ class TiingoRESTClientTests(unittest.TestCase):
         with self.assertWarnsRegex(RuntimeWarning, "historical response"):
             frame = client.get_stock_historical(["spy", "tlt"], "daily")
 
-        self.assertEqual(
-            frame["close"].tolist(), [20.0]
-        )
+        self.assertEqual(frame["close"].tolist(), [20.0])
 
     def test_tickers_must_be_a_string_or_sequence(self):
         client, session = self.make_client()

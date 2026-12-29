@@ -229,7 +229,7 @@ class TiingoRESTClient:
             return True
         try:
             return date.fromisoformat(str_date).isoformat() == str_date
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return False
 
     @staticmethod
