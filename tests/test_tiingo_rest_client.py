@@ -3,7 +3,7 @@ import unittest
 import pandas as pd
 import requests
 
-from tiingo_data import TiingoError, TiingoRESTClient
+from tiingodata import TiingoError, TiingoRESTClient
 
 
 class FakeResponse:

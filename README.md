@@ -1,12 +1,26 @@
-# tiingo-data
+# tiingodata
 
-`tiingo-data` is a Python library for downloading stock and ETF market data
+`tiingodata` is a Python library for downloading stock and ETF market data
 from the Tiingo REST API. Use it to look up instrument metadata, retrieve
 end-of-day or intraday price history, and fetch the latest available IEX
 quotes. Price and quote data are returned as pandas DataFrames.
 
 The library uses Tiingo's End-of-Day and IEX endpoints. Access and data
 availability depend on your Tiingo account.
+
+## Upgrading to 0.2.0
+
+The distribution and import package are now both named `tiingodata`.
+Remove the old `tiingo-data` dependency, update your lockfile and replace
+`from tiingo_data import ...` with `from tiingodata import ...`. The old
+import path has no compatibility alias. Client methods, exceptions and
+DataFrame layouts are unchanged from 0.1.2.
+
+Install from GitHub with Python 3.14 or later:
+
+```bash
+uv add "tiingodata @ git+https://github.com/enriam/tiingodata.git@v0.2.0"
+```
 
 ## What's new in 0.1.1
 
@@ -27,7 +41,7 @@ the environment and pass it to the client explicitly.
 ```python
 import os
 
-from tiingo_data import TiingoRESTClient
+from tiingodata import TiingoRESTClient
 
 with TiingoRESTClient(os.environ["TIINGO_API_TOKEN"]) as client:
     prices = client.get_stock_historical(
@@ -48,7 +62,7 @@ directly, request only `columns=["adjClose"]`.
 
 ## API overview
 
-All methods are available on `TiingoRESTClient`, imported from `tiingo_data`.
+All methods are available on `TiingoRESTClient`, imported from `tiingodata`.
 
 | Method | Returns |
 | --- | --- |
@@ -88,7 +102,7 @@ a sequence to retrieve the latest available values from IEX.
 ```python
 import os
 
-from tiingo_data import TiingoRESTClient
+from tiingodata import TiingoRESTClient
 
 with TiingoRESTClient(os.environ["TIINGO_API_TOKEN"]) as client:
     metadata = client.get_stock_metadata("SPY")
@@ -108,14 +122,14 @@ print(quotes.head())
 
 Failures during the initial token check, invalid date ranges, and failed
 metadata or latest quote requests raise `TiingoError` in either mode.
-Import it from `tiingo_data` to handle these failures in your application.
+Import it from `tiingodata` to handle these failures in your application.
 
 ## Client configuration
 
 ```python
 import os
 
-from tiingo_data import TiingoRESTClient
+from tiingodata import TiingoRESTClient
 
 with TiingoRESTClient(
     os.environ["TIINGO_API_TOKEN"],
