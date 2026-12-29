@@ -400,7 +400,7 @@ class TiingoRESTClient:
 
         params = {"format": "json", "resampleFreq": frequency}
         if valid_columns:
-            params["columns"] = ",".join(valid_columns)
+            params["columns"] = ",".join(["date", *valid_columns])
         if start:
             params["startDate"] = start
         if end:

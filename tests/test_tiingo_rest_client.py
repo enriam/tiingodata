@@ -216,7 +216,7 @@ class TiingoRESTClientTests(unittest.TestCase):
             {
                 "format": "json",
                 "resampleFreq": "daily",
-                "columns": "close",
+                "columns": "date,close",
             },
         )
 
@@ -233,6 +233,22 @@ class TiingoRESTClientTests(unittest.TestCase):
         self.assertEqual(frame.index.name, "date")
         self.assertEqual(frame.iloc[0].to_dict(), {"spy": 10.0})
 
+    def test_monthly_adjusted_close_requests_date_for_the_index(self):
+        payload = [{"date": "2024-01-31", "adjClose": 108}]
+        client, session = self.make_client(
+            [FakeResponse(payload=payload)], strict=True
+        )
+
+        frame = client.get_stock_historical(
+            "SPY", "monthly", columns=["adjClose"]
+        )
+
+        self.assertEqual(
+            session.calls[0]["params"]["columns"], "date,adjClose"
+        )
+        self.assertEqual(frame.index[0], pd.Timestamp("2024-01-31", tz="UTC"))
+        self.assertEqual(frame.iloc[0].to_dict(), {"SPY": 108})
+
     def test_multiple_fields_keep_field_names(self):
         fields = ["adjOpen", "adjHigh", "adjLow", "adjClose"]
         candle = dict(zip(fields, [100, 110, 99, 108]))
@@ -244,12 +260,17 @@ class TiingoRESTClientTests(unittest.TestCase):
                 responses = [FakeResponse(payload=payload)]
                 if multiple:
                     responses.append(FakeResponse(payload=payload))
-                client, _ = self.make_client(responses)
+                client, session = self.make_client(responses)
 
                 frame = client.get_stock_historical(
                     tickers, "monthly", columns=fields
                 )
 
+                for call in session.calls:
+                    self.assertEqual(
+                        call["params"]["columns"],
+                        "date,adjOpen,adjHigh,adjLow,adjClose",
+                    )
                 self.assertEqual(frame.columns.tolist(), fields)
                 if multiple:
                     self.assertEqual(frame.index.names, ["ticker", "date"])
@@ -302,6 +323,7 @@ class TiingoRESTClientTests(unittest.TestCase):
         )
 
         self.assertTrue(session.calls[0]["url"].endswith("BRK%2FA/prices"))
+        self.assertNotIn("columns", session.calls[0]["params"])
         self.assertEqual(session.calls[0]["params"]["startDate"], "2024-01-01")
         self.assertEqual(session.calls[0]["params"]["endDate"], "2024-01-31")
 
